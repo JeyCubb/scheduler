@@ -3052,6 +3052,8 @@ function initBrandNavPopup() {
   const HOLD_DELAY_MS = 450;
   let holdTimer = null;
   let longPressTriggered = false;
+  let isPressed = false;
+  let suppressNextClick = false;
   let startX = 0;
   let startY = 0;
 
@@ -3060,6 +3062,11 @@ function initBrandNavPopup() {
       clearTimeout(holdTimer);
       holdTimer = null;
     }
+  }
+
+  function resetPressState() {
+    clearHoldTimer();
+    isPressed = false;
   }
 
   function togglePopup(open) {
@@ -3072,15 +3079,37 @@ function initBrandNavPopup() {
     trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   }
 
+  // Prevent native long-press text selection, magnifier, and callout on touch/mouse
+  trigger.addEventListener('touchstart', (e) => {
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+
+  trigger.addEventListener('selectstart', (e) => {
+    e.preventDefault();
+  });
+
+  trigger.addEventListener('dragstart', (e) => {
+    e.preventDefault();
+  });
+
+  trigger.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+  });
+
   trigger.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === 'mouse') {
+      e.preventDefault();
+    }
     clearHoldTimer();
+    isPressed = true;
     longPressTriggered = false;
     startX = e.clientX;
     startY = e.clientY;
 
     holdTimer = setTimeout(() => {
       holdTimer = null;
+      isPressed = false;
       longPressTriggered = true;
       popup.classList.add('show-finance');
       togglePopup(true);
@@ -3091,25 +3120,40 @@ function initBrandNavPopup() {
   });
 
   trigger.addEventListener('pointermove', (e) => {
-    if (holdTimer === null) return;
-    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
-      clearHoldTimer();
+    if (!isPressed || holdTimer === null) return;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
+      resetPressState();
     }
   });
 
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
-    trigger.addEventListener(evt, clearHoldTimer);
+  trigger.addEventListener('pointerup', (e) => {
+    if (!isPressed) return;
+    const wasHold = longPressTriggered;
+    resetPressState();
+    if (!wasHold && e.pointerType !== 'mouse') {
+      suppressNextClick = true;
+      setTimeout(() => { suppressNextClick = false; }, 400);
+      const willOpen = !popup.classList.contains('is-open');
+      if (willOpen) {
+        popup.classList.remove('show-finance');
+      }
+      togglePopup(willOpen);
+    }
   });
 
-  trigger.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
+  trigger.addEventListener('pointercancel', resetPressState);
+  trigger.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') {
+      resetPressState();
+    }
   });
 
   trigger.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (longPressTriggered) {
+    if (longPressTriggered || suppressNextClick) {
       longPressTriggered = false;
+      suppressNextClick = false;
       return;
     }
     const willOpen = !popup.classList.contains('is-open');

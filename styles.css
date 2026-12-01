@@ -114,6 +114,9 @@ html, body {
 .app-header,
 .app-header * {
   touch-action: manipulation !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
 }
 
 body.brand-nav-modal-open {
@@ -1129,14 +1132,24 @@ body.sched-show-saturday .sched-grid-body {
 
 .brand-nav-trigger,
 button.brand-nav-btn.brand-nav-trigger,
-button.brand-nav-btn.brand-nav-trigger.active {
+button.brand-nav-btn.brand-nav-trigger.active,
+.app-header .brand-nav-trigger {
   background: rgba(249, 115, 22, 0.1) !important;
   border: 1.5px solid rgba(249, 115, 22, 0.38) !important;
   color: var(--accent-primary) !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  touch-action: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.brand-nav-trigger .brand-emoji {
+  pointer-events: none;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
 }
 
 .brand-nav-trigger:hover,
