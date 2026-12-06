@@ -571,6 +571,135 @@ const SCHEDULE_COURSES = [
         ]
       }
     ]
+  },
+  {
+    code: 'N002',
+    title: 'N002',
+    units: 3,
+    color: '#65a30d',
+    border: '#a3e635',
+    isJian: true,
+    sections: [
+      {
+        id: 'ME12S2',
+        desc: 'Fr 7:30–10:30 AM',
+        room: 'Q-3504',
+        slots: [
+          { day: 4, start: 450, end: 630, room: 'Q-3504' }
+        ]
+      }
+    ]
+  },
+  {
+    code: 'STS',
+    title: 'STS',
+    units: 3,
+    color: '#0891b2',
+    border: '#22d3ee',
+    isJian: true,
+    sections: [
+      {
+        id: 'EE42S1',
+        desc: 'Sa 7:30–10:30 AM',
+        room: 'Q-5501',
+        slots: [
+          { day: 5, start: 450, end: 630, room: 'Q-5501' }
+        ]
+      }
+    ]
+  },
+  {
+    code: 'P002',
+    title: 'P002',
+    units: 2,
+    color: '#ea580c',
+    border: '#fb923c',
+    isJian: true,
+    sections: [
+      {
+        id: 'IS12S2',
+        desc: 'Tu 9:30–11:30 AM',
+        room: '2A',
+        slots: [
+          { day: 1, start: 570, end: 690, room: '2A' }
+        ]
+      }
+    ]
+  },
+  {
+    code: 'EMATH2',
+    title: 'EMATH2',
+    units: 3,
+    color: '#dc2626',
+    border: '#f87171',
+    isJian: true,
+    sections: [
+      {
+        id: 'ENSE12S1',
+        desc: 'We/Fr 11:30 AM–12:30 PM',
+        room: 'Q-9408',
+        slots: [
+          { day: 2, start: 690, end: 750, room: 'Q-9408' },
+          { day: 4, start: 690, end: 750, room: 'Q-9408' }
+        ]
+      }
+    ]
+  },
+  {
+    code: 'EMATH1',
+    title: 'EMATH1',
+    units: 3,
+    color: '#16a34a',
+    border: '#4ade80',
+    isJian: true,
+    sections: [
+      {
+        id: 'ENSE12S1',
+        desc: 'Tu/Th 12:00–1:00 PM',
+        room: 'Q-9408',
+        slots: [
+          { day: 1, start: 720, end: 780, room: 'Q-9408' },
+          { day: 3, start: 720, end: 780, room: 'Q-9408' }
+        ]
+      }
+    ]
+  },
+  {
+    code: 'JIAN-COMPPROG',
+    title: 'Computer Programming',
+    units: 1,
+    color: '#ca8a04',
+    border: '#facc15',
+    isJian: true,
+    sections: [
+      {
+        id: 'ME22S4',
+        desc: 'Fr 1:30–4:30 PM',
+        room: 'Q-3207',
+        slots: [
+          { day: 4, start: 810, end: 990, room: 'Q-3207' }
+        ]
+      }
+    ]
+  },
+  {
+    code: 'JIAN-ME223',
+    title: 'Machine Shop Theory',
+    units: 2,
+    color: '#9333ea',
+    border: '#c084fc',
+    isJian: true,
+    sections: [
+      {
+        id: 'ME22S4',
+        desc: 'Tu/Th 4:30–7:30 PM',
+        room: 'Q-8103',
+        slots: [
+          { day: 1, start: 990, end: 1170, room: 'Q-8103' },
+          { day: 3, start: 990, end: 1170, room: 'Q-8103' }
+        ]
+      }
+    ]
   }
 ];
 
@@ -1277,6 +1406,11 @@ let currentSchedulePreset = localStorage.getItem('tip_sched_active_preset') || n
 function getActivePresetName() {
   if (activeSemesterId === '3rd-2nd') {
     const s = userScheduleSelection;
+    if (s['N002'] === 'ME12S2' && s['STS'] === 'EE42S1' && s['P002'] === 'IS12S2' &&
+        s['EMATH2'] === 'ENSE12S1' && s['EMATH1'] === 'ENSE12S1' &&
+        s['JIAN-COMPPROG'] === 'ME22S4' && s['JIAN-ME223'] === 'ME22S4') {
+      return 'Jian';
+    }
     if (s['EE 024'] === 'EE32S1' && s['CPE 006'] === 'EE32S1' && s['EE 025'] === 'EE32S1' &&
         s['EE 301'] === 'EE32S1' && s['COE 002A'] === 'EE32S1' && s['CADD 001B'] === 'EE32S1' &&
         s['EE 028'] === 'EE32S1' && s['EE 027'] === 'EE32S1' && s['EE 026'] === 'EE32S1' &&
@@ -1302,7 +1436,7 @@ function getActivePresetName() {
       return 'Marinell';
     }
     const courses = getActiveCourses();
-    const regular = courses.filter(c => !c.isRetake && !c.isAdvance && !c.isEE && c.code !== 'ME 523' && c.code !== 'ME 320');
+    const regular = courses.filter(c => !c.isRetake && !c.isAdvance && !c.isEE && !c.isJian && c.code !== 'ME 523' && c.code !== 'ME 320');
     if (regular.length > 0 && regular.every(c => s[c.code] === 'ME32S1') && Object.keys(s).length === regular.length) {
       return 'S1';
     }
@@ -1330,7 +1464,7 @@ function getPresetCycleList() {
     return ['ME31S1'];
   }
   if (activeSemesterId === '3rd-2nd') {
-    return ['S1', 'S2', 'Marinell', 'Joshua & Karl', 'Andrei', 'Lype'];
+    return ['S1', 'S2', 'Marinell', 'Joshua & Karl', 'Andrei', 'Lype', 'Jian'];
   }
   if (activeSemesterId === '4th-1st' || activeSemesterId === '4th-2nd') {
     return ['A', 'B', 'C'];
@@ -1407,6 +1541,9 @@ function applySchedulePreset(preset) {
   } else if (preset === 'Lype') {
     currentSchedulePreset = 'Lype';
     localStorage.setItem('tip_sched_active_preset', 'Lype');
+  } else if (preset === 'Jian') {
+    currentSchedulePreset = 'Jian';
+    localStorage.setItem('tip_sched_active_preset', 'Jian');
   } else if (isA) {
     currentSchedulePreset = 'S1';
     localStorage.setItem('tip_sched_active_preset', 'S1');
@@ -1420,14 +1557,14 @@ function applySchedulePreset(preset) {
   if (activeSemesterId === '3rd-2nd') {
     if (isA) {
       courses.forEach(c => {
-        if (c.isRetake || c.isAdvance || c.isEE || c.code === 'ME 523' || c.code === 'ME 320') return;
+        if (c.isRetake || c.isAdvance || c.isEE || c.isJian || c.code === 'ME 523' || c.code === 'ME 320') return;
         const match = c.sections.find(s => s.id === 'ME32S1');
         if (match) userScheduleSelection[c.code] = match.id;
         else if (c.sections.length > 0) userScheduleSelection[c.code] = c.sections[0].id;
       });
     } else if (isB) {
       courses.forEach(c => {
-        if (c.isRetake || c.isAdvance || c.isEE || c.code === 'ME 523' || c.code === 'ME 320') return;
+        if (c.isRetake || c.isAdvance || c.isEE || c.isJian || c.code === 'ME 523' || c.code === 'ME 320') return;
         const match = c.sections.find(s => s.id === 'ME32S2');
         if (match) userScheduleSelection[c.code] = match.id;
         else if (c.sections.length > 0) userScheduleSelection[c.code] = c.sections[0].id;
@@ -1479,6 +1616,12 @@ function applySchedulePreset(preset) {
           const match = c.sections.find(s => s.id === 'EE32S1');
           if (match) userScheduleSelection[c.code] = match.id;
           else if (c.sections.length > 0) userScheduleSelection[c.code] = c.sections[0].id;
+        }
+      });
+    } else if (preset === 'Jian') {
+      courses.forEach(c => {
+        if (c.isJian && c.sections.length > 0) {
+          userScheduleSelection[c.code] = c.sections[0].id;
         }
       });
     }
@@ -1652,7 +1795,7 @@ window.closeRemoveModal = closeRemoveModal;
 let isSemModalOpen = false;
 
 function openSemesterModal() {
-  if (isLypeSelected()) return;
+  if (isLypeSelected() || isJianSelected()) return;
   const modalEl = document.getElementById('sched-sem-modal');
   const listEl = document.getElementById('sched-sem-options-list');
   if (!modalEl || !listEl) return;
@@ -1728,6 +1871,13 @@ function isLypeSelected() {
   return Boolean(s && s['EE 024'] === 'EE32S1');
 }
 
+function isJianSelected() {
+  if (activeSemesterId !== '3rd-2nd') return false;
+  if (currentSchedulePreset === 'Jian') return true;
+  const s = userScheduleSelection;
+  return Boolean(s && s['N002'] === 'ME12S2');
+}
+
 function isAndreiSelected() {
   if (activeSemesterId !== '3rd-2nd') return false;
   return currentSchedulePreset === 'Andrei' || Boolean(userScheduleSelection && userScheduleSelection['ME 320']);
@@ -1741,10 +1891,11 @@ function isMarinellSelected() {
 function getVisibleCourses(courses) {
   if (activeSemesterId !== '3rd-2nd') return courses;
   if (isLypeSelected()) return courses.filter(c => Boolean(c.isEE));
+  if (isJianSelected()) return courses.filter(c => Boolean(c.isJian));
   const showAndrei = isAndreiSelected();
   const showMarinell = isMarinellSelected();
   return courses.filter(c => {
-    if (c.isEE) return false;
+    if (c.isEE || c.isJian) return false;
     if (c.code === 'ME 320' && !showAndrei) return false;
     if (c.code === 'ME 223' && !showMarinell) return false;
     return true;
@@ -1752,14 +1903,15 @@ function getVisibleCourses(courses) {
 }
 
 function isFullWidthBlockSchedule() {
-  return isLypeSelected() || activeSemesterId === '3rd-1st';
+  return isLypeSelected() || isJianSelected() || activeSemesterId === '3rd-1st';
 }
 
 function renderScheduleView() {
   const isLype = isLypeSelected();
+  const isJian = isJianSelected();
   const isFullWidth = isFullWidthBlockSchedule();
   document.body.classList.toggle('sched-lype-active', isFullWidth);
-  document.body.classList.toggle('sched-lype-locked', isLype);
+  document.body.classList.toggle('sched-lype-locked', isLype || isJian);
   renderScheduleSidebar();
   renderScheduleGrid();
   updateScheduleStats();
@@ -2815,13 +2967,18 @@ function updateScheduleStats() {
   let count = 0;
 
   const isLypeActive = isLypeSelected();
+  const isJianActive = isJianSelected();
   if (isLypeActive) {
     const eeCourses = courses.filter(c => c.isEE);
     regularCourseCount = eeCourses.length;
     totalAvailableUnits = eeCourses.reduce((sum, c) => sum + c.units, 0);
+  } else if (isJianActive) {
+    const jianCourses = courses.filter(c => c.isJian);
+    regularCourseCount = jianCourses.length;
+    totalAvailableUnits = jianCourses.reduce((sum, c) => sum + c.units, 0);
   } else {
     courses.forEach(c => {
-      if (!c.isRetake && !c.isAdvance && !c.isEE) {
+      if (!c.isRetake && !c.isAdvance && !c.isEE && !c.isJian) {
         regularCourseCount++;
         totalAvailableUnits += c.units;
       }
@@ -2842,7 +2999,7 @@ function updateScheduleStats() {
 
   const semTrigger = document.getElementById('sched-sem-selector-trigger');
   if (semTrigger) {
-    if (isLypeActive) {
+    if (isLypeActive || isJianActive) {
       semTrigger.removeAttribute('role');
       semTrigger.removeAttribute('tabindex');
       semTrigger.removeAttribute('title');
@@ -2867,6 +3024,7 @@ function updateScheduleStats() {
   const btnJoshuaKarl = document.getElementById('btn-preset-joshua-karl');
   const btnAndrei = document.getElementById('btn-preset-andrei');
   const btnLype = document.getElementById('btn-preset-lype');
+  const btnJian = document.getElementById('btn-preset-jian');
   const semBadge = document.getElementById('sched-presets-sem-badge');
   if (semBadge && sem) {
     semBadge.textContent = sem.name;
@@ -2918,12 +3076,18 @@ function updateScheduleStats() {
     btnLype.style.opacity = hasLype ? '' : '0.4';
     btnLype.style.pointerEvents = hasLype ? '' : 'none';
   }
+  if (btnJian) {
+    const hasJian = hasPresets && is3rd2nd;
+    btnJian.style.display = hasJian ? '' : 'none';
+    btnJian.style.opacity = hasJian ? '' : '0.4';
+    btnJian.style.pointerEvents = hasJian ? '' : 'none';
+  }
 
   // Detect active preset for corner button label and active highlight
   const activePresetName = getActivePresetName();
 
   // Highlight active preset in toolbar buttons
-  [btnA, btnB, btnC, btnMarinell, btnJoshuaKarl, btnAndrei, btnLype].forEach(b => {
+  [btnA, btnB, btnC, btnMarinell, btnJoshuaKarl, btnAndrei, btnLype, btnJian].forEach(b => {
     if (b) b.classList.remove('is-active-preset');
   });
   if ((activePresetName === 'S1' || activePresetName === 'ME31S1' || activePresetName === 'Choice A') && btnA) btnA.classList.add('is-active-preset');
@@ -2934,6 +3098,7 @@ function updateScheduleStats() {
     btnJoshuaKarl.classList.add('is-active-preset');
   } else if (activePresetName === 'Andrei' && btnAndrei) btnAndrei.classList.add('is-active-preset');
   else if (activePresetName === 'Lype' && btnLype) btnLype.classList.add('is-active-preset');
+  else if (activePresetName === 'Jian' && btnJian) btnJian.classList.add('is-active-preset');
 
   // Update Zen Mode Top Row Schedule Name
   const zenBanner = document.getElementById('sched-zen-preset-banner');
@@ -2960,7 +3125,7 @@ function updateScheduleStats() {
         if (nameEl) nameEl.textContent = is3rd1st ? 'ME31S1' : 'S1';
       } else if (p === 'S2') {
         item.style.display = is3rd1st ? 'none' : '';
-      } else if (['Marinell', 'Joshua & Karl', 'Andrei', 'Lype'].includes(p)) {
+      } else if (['Marinell', 'Joshua & Karl', 'Andrei', 'Lype', 'Jian'].includes(p)) {
         item.style.display = is3rd2nd ? '' : 'none';
       }
       const isMatch = (p === activePresetName) || (p === currentSchedulePreset) || (is3rd1st && p === 'S1' && activePresetName === 'ME31S1');
@@ -3317,6 +3482,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnJoshuaKarl = document.getElementById('btn-preset-joshua-karl');
   const btnAndrei = document.getElementById('btn-preset-andrei');
   const btnLype = document.getElementById('btn-preset-lype');
+  const btnJian = document.getElementById('btn-preset-jian');
   const btnClr = document.getElementById('btn-sched-clear-all');
 
   if (btnA) btnA.addEventListener('click', () => applySchedulePreset('A'));
@@ -3326,6 +3492,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnJoshuaKarl) btnJoshuaKarl.addEventListener('click', () => applySchedulePreset('Joshua & Karl'));
   if (btnAndrei) btnAndrei.addEventListener('click', () => applySchedulePreset('Andrei'));
   if (btnLype) btnLype.addEventListener('click', () => applySchedulePreset('Lype'));
+  if (btnJian) btnJian.addEventListener('click', () => applySchedulePreset('Jian'));
   if (btnClr) btnClr.addEventListener('click', () => {
     userScheduleSelection = {};
     currentSchedulePreset = null;
