@@ -574,7 +574,7 @@ const SCHEDULE_COURSES = [
   },
   {
     code: 'N002',
-    title: 'N002',
+    title: 'National Service Training Program 2',
     units: 3,
     color: '#65a30d',
     border: '#a3e635',
@@ -592,7 +592,7 @@ const SCHEDULE_COURSES = [
   },
   {
     code: 'STS',
-    title: 'STS',
+    title: 'Science, Technology, and Society',
     units: 3,
     color: '#0891b2',
     border: '#22d3ee',
@@ -610,7 +610,7 @@ const SCHEDULE_COURSES = [
   },
   {
     code: 'P002',
-    title: 'P002',
+    title: 'Physical Activities Toward Health and Fitness 2 (PATHFIT 2)',
     units: 2,
     color: '#ea580c',
     border: '#fb923c',
@@ -628,7 +628,7 @@ const SCHEDULE_COURSES = [
   },
   {
     code: 'EMATH2',
-    title: 'EMATH2',
+    title: 'Engineering Mathematics 2',
     units: 3,
     color: '#dc2626',
     border: '#f87171',
@@ -647,7 +647,7 @@ const SCHEDULE_COURSES = [
   },
   {
     code: 'EMATH1',
-    title: 'EMATH1',
+    title: 'Engineering Mathematics 1',
     units: 3,
     color: '#16a34a',
     border: '#4ade80',
