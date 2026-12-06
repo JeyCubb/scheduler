@@ -628,7 +628,7 @@ const SCHEDULE_COURSES = [
   },
   {
     code: 'EMATH2',
-    title: 'Engineering Mathematics 2',
+    title: 'Calculus 2',
     units: 3,
     color: '#dc2626',
     border: '#f87171',
