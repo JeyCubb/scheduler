@@ -5152,38 +5152,9 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   animation: hcIconCrossfade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* 3. Tab Pill Glide for Schedule Presets */
+/* 3. Schedule Presets Active State */
 .sched-preset-group {
   position: relative;
-}
-.sched-preset-glide-pill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: var(--radius-sm, 8px);
-  background: rgba(249, 115, 22, 0.22);
-  border: 1.5px solid var(--accent-primary, #f97316);
-  box-shadow: 0 2px 12px rgba(249, 115, 22, 0.25);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-              width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-              height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.2s ease;
-  will-change: transform, width;
-}
-.sched-preset-glide-pill.is-visible {
-  opacity: 1;
-}
-.sched-preset-group.has-glide-pill .sched-preset-btn {
-  position: relative;
-  z-index: 1;
-}
-.sched-preset-group.has-glide-pill .sched-preset-btn.is-active-preset {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
 }
 
 /* 4. Number Odometer */

@@ -3121,8 +3121,6 @@ function updateScheduleStats() {
   else if (activePresetName === 'Lype' && btnLype) btnLype.classList.add('is-active-preset');
   else if (activePresetName === 'Jian' && btnJian) btnJian.classList.add('is-active-preset');
 
-  hcUpdatePresetGlidePill();
-
   // Update Zen Mode Top Row Schedule Name
   const zenBanner = document.getElementById('sched-zen-preset-banner');
   const zenPresetName = document.getElementById('sched-zen-preset-name');
@@ -4178,28 +4176,6 @@ function hcAnimateTextDecode(el, finalText) {
   el._decodeRaf = requestAnimationFrame(tick);
 }
 
-function hcUpdatePresetGlidePill() {
-  const group = document.querySelector('.sched-preset-group');
-  if (!group) return;
-  let pill = group.querySelector('.sched-preset-glide-pill');
-  if (!pill) {
-    pill = document.createElement('span');
-    pill.className = 'sched-preset-glide-pill';
-    pill.setAttribute('aria-hidden', 'true');
-    group.insertBefore(pill, group.firstChild);
-    group.classList.add('has-glide-pill');
-  }
-  const activeBtn = group.querySelector('.sched-preset-btn.is-active-preset');
-  if (!activeBtn || activeBtn.style.display === 'none' || activeBtn.offsetWidth === 0) {
-    pill.classList.remove('is-visible');
-    return;
-  }
-  pill.style.width = `${activeBtn.offsetWidth}px`;
-  pill.style.height = `${activeBtn.offsetHeight}px`;
-  pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
-  pill.classList.add('is-visible');
-}
-
 function hcTriggerSquash(el) {
   if (!el || hcReducedMotion()) return;
   el.classList.remove('hc-squash');
@@ -4255,8 +4231,6 @@ function hcShowToast(message, type = 'info') {
 
 (function initSchedulerHighCraft() {
   const setup = () => {
-    requestAnimationFrame(hcUpdatePresetGlidePill);
-    window.addEventListener('resize', () => requestAnimationFrame(hcUpdatePresetGlidePill));
 
     const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (finePointer && !hcReducedMotion()) {
