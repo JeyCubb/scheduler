@@ -3293,12 +3293,12 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
       min-height: auto !important;
       box-sizing: border-box !important;
       overflow: visible !important;
-      padding: 0.2rem 0.35rem 0.22rem 0.35rem !important;
+      padding: 0.32rem 0.45rem 0.35rem 0.45rem !important;
       display: flex !important;
       flex-wrap: wrap !important;
       align-items: center !important;
       justify-content: space-between !important;
-      gap: 0.15rem 0.25rem !important;
+      gap: 0.25rem 0.32rem !important;
       flex: 0 0 auto !important;
       flex-shrink: 0 !important;
     }
@@ -3315,13 +3315,13 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
       flex-wrap: nowrap !important;
       align-items: center !important;
       justify-content: space-between !important;
-      gap: 0.16rem !important;
+      gap: 0.24rem !important;
       width: 100% !important;
       order: 1 !important;
       box-sizing: border-box !important;
-      padding-bottom: 0.2rem !important;
+      padding-bottom: 0.3rem !important;
       border-bottom: 1px solid var(--border-color) !important;
-      margin-bottom: 0.05rem !important;
+      margin-bottom: 0.1rem !important;
       overflow-x: auto !important;
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
@@ -3334,9 +3334,9 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
     .sched-preset-btn {
       flex: 1 1 auto !important;
       min-width: fit-content !important;
-      font-size: 0.70rem !important;
+      font-size: 0.9rem !important;
       font-weight: 700 !important;
-      padding: 0.30rem 0.36rem !important;
+      padding: 0.45rem 0.54rem !important;
       text-align: center !important;
       justify-content: center !important;
       white-space: nowrap !important;
@@ -3367,19 +3367,19 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
     }
 
     .brand-nav-btn {
-      width: 28px !important;
-      height: 28px !important;
-      min-width: 28px !important;
-      min-height: 28px !important;
-      max-width: 28px !important;
-      max-height: 28px !important;
-      border-radius: 7px !important;
-      font-size: 1.05rem !important;
+      width: 42px !important;
+      height: 42px !important;
+      min-width: 42px !important;
+      min-height: 42px !important;
+      max-width: 42px !important;
+      max-height: 42px !important;
+      border-radius: 10px !important;
+      font-size: 1.45rem !important;
     }
 
     .brand-calc-emoji {
-      width: 17px !important;
-      height: 17px !important;
+      width: 25px !important;
+      height: 25px !important;
     }
 
     /* Row 2: Enrolled & Units Stats (Middle, Same Line as Light Mode Button) */
@@ -3388,7 +3388,7 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      gap: 0.35rem !important;
+      gap: 0.4rem !important;
       width: auto !important;
       flex: 1 1 auto !important;
       margin: 0 auto !important;
@@ -3399,14 +3399,14 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
     .sched-stat-item {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 0.18rem !important;
-      font-size: 0.76rem !important;
+      gap: 0.22rem !important;
+      font-size: 0.95rem !important;
       font-weight: 700 !important;
       white-space: nowrap !important;
     }
 
     .sched-stat-badge {
-      font-size: 0.74rem !important;
+      font-size: 0.92rem !important;
       padding: 0 !important;
       background: none !important;
       border: none !important;
@@ -3418,20 +3418,21 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
       margin-left: auto !important;
       display: flex !important;
       align-items: center !important;
-      gap: 0.25rem !important;
+      gap: 0.3rem !important;
       width: auto !important;
       flex-shrink: 0 !important;
       margin-top: 0 !important;
     }
 
     .theme-toggle-btn {
-      width: 28px !important;
-      height: 28px !important;
-      min-width: 28px !important;
-      min-height: 28px !important;
-      max-width: 28px !important;
-      max-height: 28px !important;
-      border-radius: 7px !important;
+      width: 42px !important;
+      height: 42px !important;
+      min-width: 42px !important;
+      min-height: 42px !important;
+      max-width: 42px !important;
+      max-height: 42px !important;
+      border-radius: 10px !important;
+      font-size: 1.25rem !important;
       flex-shrink: 0 !important;
     }
   }
@@ -5128,4 +5129,228 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   font-size: 0.82rem;
   max-width: 320px;
   line-height: 1.45;
+}
+
+/* ==========================================================================
+   HIGH-CRAFT MICRO-INTERACTIONS & TRANSITIONS SUITE
+   ========================================================================== */
+/* 1. Dark Mode Circular Clip-Path Wipe (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
+/* 2. Crossfade Icon with Blur */
+@keyframes hcIconCrossfade {
+  0% { opacity: 0; filter: blur(4px); transform: scale(0.68) rotate(-26deg); }
+  100% { opacity: 1; filter: blur(0); transform: scale(1) rotate(0deg); }
+}
+.hc-icon-crossfade {
+  animation: hcIconCrossfade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3. Tab Pill Glide for Schedule Presets */
+.sched-preset-group {
+  position: relative;
+}
+.sched-preset-glide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(249, 115, 22, 0.22);
+  border: 1.5px solid var(--accent-primary, #f97316);
+  box-shadow: 0 2px 12px rgba(249, 115, 22, 0.25);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
+  will-change: transform, width;
+}
+.sched-preset-glide-pill.is-visible {
+  opacity: 1;
+}
+.sched-preset-group.has-glide-pill .sched-preset-btn {
+  position: relative;
+  z-index: 1;
+}
+.sched-preset-group.has-glide-pill .sched-preset-btn.is-active-preset {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 4. Number Odometer */
+.hc-odo {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.hc-odo-col {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+  vertical-align: bottom;
+  position: relative;
+}
+.hc-odo-strip {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15em;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.hc-odo-strip > span {
+  display: block;
+  height: 1.15em;
+  line-height: 1.15em;
+  text-align: center;
+}
+.hc-odo-static {
+  display: inline-block;
+  line-height: 1.15em;
+}
+
+/* 5. Timetable Block Staggered Pop-In, Delete Collapse, Drag Lift & Stage the Focus */
+@keyframes hcBlockPopIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(5px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.sched-event-block.hc-block-in {
+  animation: hcBlockPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) var(--hc-delay, 0ms) both;
+}
+.sched-event-block.hc-block-removing {
+  opacity: 0 !important;
+  transform: scale(0.84) !important;
+  filter: blur(2px);
+  pointer-events: none !important;
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.4, 0, 1, 1), filter 0.18s ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sched-event-block {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.22s ease,
+                opacity 0.2s ease,
+                filter 0.2s ease;
+  }
+  .sched-event-block:hover {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    z-index: 12;
+  }
+}
+
+/* 6. Toggle Squash & Pulse to Confirm */
+@keyframes hcToggleSquash {
+  0% { transform: scale(1, 1); }
+  32% { transform: scale(1.08, 0.90); }
+  68% { transform: scale(0.97, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+.hc-squash {
+  animation: hcToggleSquash 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+@keyframes hcConfirmPulse {
+  0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.5); }
+  100% { box-shadow: 0 0 0 12px rgba(249, 115, 22, 0); }
+}
+.hc-pulse-confirm {
+  animation: hcConfirmPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 7. Origin-Aware Brand Nav Popup + Staggered Icon Fan-Out */
+.brand-nav-popup .brand-nav-btn {
+  opacity: 0;
+  transform: translateY(10px) scale(0.76);
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+.brand-nav-popup.is-open .brand-nav-btn {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.brand-nav-popup.is-open .brand-nav-btn:nth-last-child(1) { transition-delay: 0.02s; }
+.brand-nav-popup.is-open .brand-nav-btn:nth-last-child(2) { transition-delay: 0.06s; }
+.brand-nav-popup.is-open .brand-nav-btn:nth-last-child(3) { transition-delay: 0.10s; }
+
+/* 8. Depth-Scaled Toast Stack */
+.hc-toast-stack {
+  position: fixed;
+  bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9500;
+  width: min(360px, calc(100vw - 2rem));
+  height: 0;
+  pointer-events: none;
+}
+.hc-toast-item {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.62rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(24, 19, 16, 0.88);
+  border: 1px solid rgba(249, 115, 22, 0.38);
+  color: var(--text-primary, #f8fafc);
+  font-size: 0.82rem;
+  font-weight: 600;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: bottom center;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.24s ease;
+}
+[data-theme="light"] .hc-toast-item {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(234, 88, 12, 0.28);
+  color: #1c1917;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+.hc-toast-item.is-visible {
+  opacity: var(--toast-opacity, 1);
+  transform: translate3d(0, var(--toast-y, 0px), 0) scale(var(--toast-scale, 1));
+}
+.hc-toast-stack:hover .hc-toast-item.is-visible {
+  transform: translate3d(0, var(--toast-hover-y, 0px), 0) scale(1);
+  opacity: 1;
+}
+@keyframes hcCheckDraw {
+  0% { stroke-dashoffset: 24; }
+  100% { stroke-dashoffset: 0; }
+}
+.hc-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: hcCheckDraw 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-icon-crossfade, .sched-preset-glide-pill, .hc-odo-strip,
+  .sched-event-block.hc-block-in, .sched-event-block.hc-block-removing,
+  .hc-squash, .hc-pulse-confirm, .brand-nav-popup .brand-nav-btn,
+  .hc-toast-item, .hc-check-path {
+    animation: none !important;
+    transition: none !important;
+  }
 }

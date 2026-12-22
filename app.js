@@ -1372,14 +1372,14 @@ function initScheduleCreatorState() {
       try {
         userScheduleSelection = JSON.parse(legacySaved);
       } catch (e) {
-        applySchedulePreset('A');
+        applySchedulePreset('A', true);
       }
     } else {
-      applySchedulePreset('A');
+      applySchedulePreset('A', true);
     }
   } else {
     // Fresh semester visit: pre-populate with recommended Choice A
-    applySchedulePreset('A');
+    applySchedulePreset('A', true);
   }
 
   // Clean up any stale courses from previous selections that don't belong to this semester
@@ -1524,7 +1524,7 @@ function cycleSchedulePreset(direction) {
 window.cycleSchedulePreset = cycleSchedulePreset;
 window.getActivePresetName = getActivePresetName;
 
-function applySchedulePreset(preset) {
+function applySchedulePreset(preset, silent = false) {
   const courses = getActiveCourses();
   userScheduleSelection = {};
   const isA = preset === 'A' || preset === 'S1';
@@ -1663,7 +1663,13 @@ function applySchedulePreset(preset) {
   }
   enforcePrerequisiteRules();
   saveScheduleCreatorState();
+  window._hcAnimateGridBlocks = !silent;
   renderScheduleView();
+  window._hcAnimateGridBlocks = false;
+  const loadedLabel = currentSchedulePreset || preset;
+  if (!silent && loadedLabel) {
+    hcShowToast(`Loaded ${loadedLabel} schedule`, 'success');
+  }
 }
 
 function toggleScheduleSection(courseCode, sectionId) {
@@ -1777,8 +1783,19 @@ function closeRemoveModal() {
 function confirmRemoveSubject() {
   if (pendingRemoveCourseCode) {
     const codeToRemove = pendingRemoveCourseCode;
+    const course = getActiveCourses().find(c => c.code === codeToRemove);
     closeRemoveModal();
-    removeCourseFromSchedule(codeToRemove);
+    const blocks = [...document.querySelectorAll(`.sched-event-block[data-course-code="${CSS.escape(codeToRemove)}"]`)];
+    if (blocks.length > 0 && !hcReducedMotion()) {
+      blocks.forEach(b => b.classList.add('hc-block-removing'));
+      setTimeout(() => {
+        removeCourseFromSchedule(codeToRemove);
+        hcShowToast(`Removed ${course ? course.code : codeToRemove}`, 'info');
+      }, 185);
+    } else {
+      removeCourseFromSchedule(codeToRemove);
+      hcShowToast(`Removed ${course ? course.code : codeToRemove}`, 'info');
+    }
   } else {
     closeRemoveModal();
   }
@@ -2672,7 +2689,11 @@ function renderScheduleGrid() {
     const card = document.createElement('div');
     card.className = 'sched-event-block'
       + (isConflict ? ' sched-event-conflict' : '')
-      + (is1Hr ? ' sched-event-span-1hr' : '');
+      + (is1Hr ? ' sched-event-span-1hr' : '')
+      + (window._hcAnimateGridBlocks ? ' hc-block-in' : '');
+    if (window._hcAnimateGridBlocks) {
+      card.style.setProperty('--hc-delay', `${Math.min(idx * 16, 160)}ms`);
+    }
     card.style.gridColumn = `${col}`;
     card.style.gridRow = `${startStep} / span ${spanSteps}`;
     card.dataset.courseCode = ev.code;
@@ -2994,8 +3015,8 @@ function updateScheduleStats() {
 
   const statCourses = document.getElementById('sched-stat-courses');
   const statUnits = document.getElementById('sched-stat-units');
-  if (statCourses) statCourses.textContent = `${count} / ${regularCourseCount}`;
-  if (statUnits) statUnits.textContent = `${enrolledUnits} / ${totalAvailableUnits}`;
+  if (statCourses) hcSetOdometer(statCourses, `${count} / ${regularCourseCount}`);
+  if (statUnits) hcSetOdometer(statUnits, `${enrolledUnits} / ${totalAvailableUnits}`);
 
   const semTrigger = document.getElementById('sched-sem-selector-trigger');
   if (semTrigger) {
@@ -3100,12 +3121,19 @@ function updateScheduleStats() {
   else if (activePresetName === 'Lype' && btnLype) btnLype.classList.add('is-active-preset');
   else if (activePresetName === 'Jian' && btnJian) btnJian.classList.add('is-active-preset');
 
+  hcUpdatePresetGlidePill();
+
   // Update Zen Mode Top Row Schedule Name
   const zenBanner = document.getElementById('sched-zen-preset-banner');
   const zenPresetName = document.getElementById('sched-zen-preset-name');
   if (zenBanner && zenPresetName) {
     const schedName = activePresetName || currentSchedulePreset || (Object.keys(userScheduleSelection).length > 0 ? 'Custom Schedule' : 'Select Section');
-    zenPresetName.textContent = schedName;
+    if (zenPresetName.dataset.prevName && zenPresetName.dataset.prevName !== schedName) {
+      hcAnimateTextDecode(zenPresetName, schedName);
+    } else {
+      zenPresetName.textContent = schedName;
+    }
+    zenPresetName.dataset.prevName = schedName;
     zenBanner.setAttribute('data-has-preset', 'true');
     zenBanner.setAttribute('title', `Schedule: ${schedName} (Tap to change)`);
   }
@@ -3159,8 +3187,16 @@ function initTheme() {
     themeToggleBtn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || getSystemTheme();
       const nextTheme = current === 'dark' ? 'light' : 'dark';
-      updateThemeUI(nextTheme, true);
-      renderScheduleView();
+      hcRunDarkModeWipe(themeToggleBtn, () => {
+        updateThemeUI(nextTheme, true);
+        renderScheduleView();
+        const iconEl = document.getElementById('theme-icon');
+        if (iconEl) {
+          iconEl.classList.remove('hc-icon-crossfade');
+          void iconEl.offsetWidth;
+          iconEl.classList.add('hc-icon-crossfade');
+        }
+      });
     });
   }
 
@@ -4018,3 +4054,231 @@ window.addEventListener('keydown', (e) => {
 
 // Start initial idle countdown
 resetIdleTimer();
+
+// ==========================================================================
+// HIGH-CRAFT MICRO-INTERACTIONS & TRANSITIONS ENGINE
+// ==========================================================================
+function hcReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function hcRunDarkModeWipe(originEl, applyChange) {
+  if (hcReducedMotion() || typeof document.startViewTransition !== 'function') {
+    applyChange();
+    return;
+  }
+  const rect = originEl ? originEl.getBoundingClientRect() : null;
+  const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 28;
+  const y = rect ? rect.top + rect.height / 2 : window.innerHeight - 28;
+  const maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  try {
+    const transition = document.startViewTransition(() => applyChange());
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(() => {});
+  } catch (_) {
+    applyChange();
+  }
+}
+
+function hcSetOdometer(el, nextVal) {
+  if (!el) return;
+  const str = String(nextVal);
+  if (el.dataset.odoVal === str) return;
+  const hadPrior = el.dataset.odoVal !== undefined;
+  el.dataset.odoVal = str;
+  el.setAttribute('aria-label', str);
+
+  if (hcReducedMotion() || !hadPrior || !/\d/.test(str)) {
+    el.textContent = str;
+    return;
+  }
+
+  const chars = [...str];
+  const existingWrap = el.querySelector(':scope > .hc-odo');
+  const existingNodes = existingWrap ? [...existingWrap.children] : [];
+  const canReuse = existingWrap && existingNodes.length === chars.length &&
+    chars.every((ch, i) => (/\d/.test(ch)) === existingNodes[i].classList.contains('hc-odo-col'));
+
+  if (canReuse) {
+    chars.forEach((ch, i) => {
+      if (/\d/.test(ch)) {
+        const strip = existingNodes[i].firstElementChild;
+        if (strip) strip.style.transform = `translate3d(0, -${Number(ch) * 10}%, 0)`;
+      } else {
+        existingNodes[i].textContent = ch;
+      }
+    });
+    return;
+  }
+
+  const wrap = document.createElement('span');
+  wrap.className = 'hc-odo';
+  wrap.setAttribute('aria-hidden', 'true');
+  const strips = [];
+  chars.forEach((ch) => {
+    if (/\d/.test(ch)) {
+      const col = document.createElement('span');
+      col.className = 'hc-odo-col';
+      const strip = document.createElement('span');
+      strip.className = 'hc-odo-strip';
+      strip.innerHTML = '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>';
+      const d = Number(ch);
+      strip.style.transform = `translate3d(0, -${((d + 9) % 10) * 10}%, 0)`;
+      col.appendChild(strip);
+      wrap.appendChild(col);
+      strips.push({ strip, d });
+    } else {
+      const st = document.createElement('span');
+      st.className = 'hc-odo-static';
+      st.textContent = ch;
+      wrap.appendChild(st);
+    }
+  });
+  el.innerHTML = '';
+  el.appendChild(wrap);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      strips.forEach(({ strip, d }) => {
+        strip.style.transform = `translate3d(0, -${d * 10}%, 0)`;
+      });
+    });
+  });
+}
+
+function hcAnimateTextDecode(el, finalText) {
+  if (!el) return;
+  if (hcReducedMotion()) {
+    el.textContent = finalText;
+    return;
+  }
+  if (el._decodeRaf) cancelAnimationFrame(el._decodeRaf);
+  const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const start = performance.now();
+  const duration = 220;
+  const tick = (now) => {
+    const p = Math.min(1, (now - start) / duration);
+    const locked = Math.floor(p * finalText.length);
+    let out = '';
+    for (let i = 0; i < finalText.length; i++) {
+      const ch = finalText[i];
+      if (i < locked || ch === ' ' || ch === '&') out += ch;
+      else out += pool[Math.floor(Math.random() * pool.length)];
+    }
+    el.textContent = out;
+    if (p < 1) el._decodeRaf = requestAnimationFrame(tick);
+    else {
+      el.textContent = finalText;
+      el._decodeRaf = null;
+    }
+  };
+  el._decodeRaf = requestAnimationFrame(tick);
+}
+
+function hcUpdatePresetGlidePill() {
+  const group = document.querySelector('.sched-preset-group');
+  if (!group) return;
+  let pill = group.querySelector('.sched-preset-glide-pill');
+  if (!pill) {
+    pill = document.createElement('span');
+    pill.className = 'sched-preset-glide-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    group.insertBefore(pill, group.firstChild);
+    group.classList.add('has-glide-pill');
+  }
+  const activeBtn = group.querySelector('.sched-preset-btn.is-active-preset');
+  if (!activeBtn || activeBtn.style.display === 'none' || activeBtn.offsetWidth === 0) {
+    pill.classList.remove('is-visible');
+    return;
+  }
+  pill.style.width = `${activeBtn.offsetWidth}px`;
+  pill.style.height = `${activeBtn.offsetHeight}px`;
+  pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+  pill.classList.add('is-visible');
+}
+
+function hcTriggerSquash(el) {
+  if (!el || hcReducedMotion()) return;
+  el.classList.remove('hc-squash');
+  void el.offsetWidth;
+  el.classList.add('hc-squash');
+  setTimeout(() => el.classList.remove('hc-squash'), 330);
+}
+
+var _hcToastStack = null;
+function hcLayoutToastStack(stack) {
+  const items = [...stack.querySelectorAll('.hc-toast-item:not(.is-leaving)')];
+  const total = items.length;
+  items.forEach((el, idx) => {
+    const depth = total - 1 - idx;
+    el.style.setProperty('--toast-scale', Math.max(0.84, 1 - depth * 0.055));
+    el.style.setProperty('--toast-y', `${-(depth * 10)}px`);
+    el.style.setProperty('--toast-hover-y', `${-(depth * 50)}px`);
+    el.style.setProperty('--toast-opacity', depth > 2 ? 0 : Math.max(0.45, 1 - depth * 0.22));
+    el.style.zIndex = String(100 + idx);
+  });
+}
+
+function hcShowToast(message, type = 'info') {
+  if (!_hcToastStack) {
+    _hcToastStack = document.createElement('div');
+    _hcToastStack.className = 'hc-toast-stack';
+    _hcToastStack.setAttribute('aria-live', 'polite');
+    document.body.appendChild(_hcToastStack);
+  }
+  const item = document.createElement('div');
+  item.className = `hc-toast-item is-${type}`;
+  const iconHtml = type === 'success'
+    ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline class="hc-check-path" points="20 6 9 17 4 12"/></svg>`
+    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+  item.innerHTML = `${iconHtml}<span>${message}</span>`;
+  _hcToastStack.appendChild(item);
+
+  const dismiss = () => {
+    if (item.classList.contains('is-leaving')) return;
+    item.classList.add('is-leaving');
+    item.classList.remove('is-visible');
+    hcLayoutToastStack(_hcToastStack);
+    setTimeout(() => item.remove(), 260);
+  };
+  item.addEventListener('click', dismiss);
+
+  const active = [..._hcToastStack.querySelectorAll('.hc-toast-item:not(.is-leaving)')];
+  if (active.length > 3) active[0].click();
+  hcLayoutToastStack(_hcToastStack);
+  requestAnimationFrame(() => item.classList.add('is-visible'));
+  setTimeout(dismiss, 2200);
+}
+
+(function initSchedulerHighCraft() {
+  const setup = () => {
+    requestAnimationFrame(hcUpdatePresetGlidePill);
+    window.addEventListener('resize', () => requestAnimationFrame(hcUpdatePresetGlidePill));
+
+    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (finePointer && !hcReducedMotion()) {
+      document.querySelectorAll('#brand-nav-trigger, #theme-toggle').forEach((btn) => {
+        btn.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = btn.getBoundingClientRect();
+          const dx = Math.max(-3.5, Math.min(3.5, ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 3));
+          const dy = Math.max(-3, Math.min(3, ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 2.5));
+          btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener('pointerleave', () => {
+          btn.style.transform = '';
+        });
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.sched-preset-btn');
+      if (btn) hcTriggerSquash(btn);
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
