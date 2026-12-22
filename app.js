@@ -2167,6 +2167,7 @@ function formatPillDesc(desc) {
 function renderScheduleSidebar() {
   const listEl = document.getElementById('sched-subject-list');
   if (!listEl) return;
+  const savedSidebarScrollTop = listEl.scrollTop;
 
   const isFullWidth = isFullWidthBlockSchedule();
   if (isFullWidth) {
@@ -2325,6 +2326,7 @@ Section: ${sec.id} (${sec.desc})${sec.room ? `\nRoom: ${sec.room}` : ''}${pillCo
 
     listEl.appendChild(row);
   });
+  listEl.scrollTop = savedSidebarScrollTop;
 }
 
 // ==========================================================================
@@ -2678,6 +2680,21 @@ function renderScheduleGrid() {
     }
   }
 
+  // Instructive Empty State on Empty Timetable Grid
+  if (activeEvents.length === 0) {
+    gridEl.style.position = 'relative';
+    const guide = document.createElement('div');
+    guide.className = 'sched-grid-empty-guide';
+    const is3rd2nd = activeSemesterId === '3rd-2nd';
+    const presetLabel = activeSemesterId === '3rd-1st' ? 'ME31S1' : (is3rd2nd ? 'S1' : 'Choice A');
+    guide.innerHTML = `
+      <h4>Your Timetable is Empty</h4>
+      <p>Choose a section preset from the bar below or click any time slot to browse and enroll classes.</p>
+      <button type="button" class="sched-grid-empty-btn" onclick="applySchedulePreset('A')">Load ${presetLabel} Preset</button>
+    `;
+    gridEl.appendChild(guide);
+  }
+
   // Active Events
   activeEvents.forEach((ev, idx) => {
     const startStep = Math.floor((ev.start - startMin) / 30) + 1;
@@ -3020,21 +3037,34 @@ function updateScheduleStats() {
 
   const semTrigger = document.getElementById('sched-sem-selector-trigger');
   if (semTrigger) {
+    const loadPct = totalAvailableUnits > 0 ? Math.min(100, Math.round((enrolledUnits / totalAvailableUnits) * 100)) : 0;
+    semTrigger.style.setProperty('--sched-load-pct', `${loadPct}%`);
     if (isLypeActive || isJianActive) {
       semTrigger.removeAttribute('role');
       semTrigger.removeAttribute('tabindex');
-      semTrigger.removeAttribute('title');
-      semTrigger.removeAttribute('aria-label');
+      semTrigger.setAttribute('title', 'Semester switching is locked on Lype/Jian presets — switch to S1/S2 to change semesters');
+      semTrigger.setAttribute('aria-label', 'Semester switching unavailable on custom preset');
       semTrigger.style.cursor = 'default';
-      semTrigger.style.pointerEvents = 'none';
+      semTrigger.style.pointerEvents = 'auto';
     } else {
       semTrigger.setAttribute('role', 'button');
       semTrigger.setAttribute('tabindex', '0');
-      semTrigger.setAttribute('title', 'Switch Semester');
+      semTrigger.setAttribute('title', `Switch Semester (${loadPct}% unit load filled)`);
       semTrigger.setAttribute('aria-label', 'Switch Semester');
       semTrigger.style.removeProperty('cursor');
       semTrigger.style.removeProperty('pointer-events');
     }
+  }
+
+  // Explain Clear All disabled state when nothing is enrolled
+  const btnClearAll = document.getElementById('btn-sched-clear-all');
+  if (btnClearAll) {
+    const hasAnyEnrolled = count > 0;
+    btnClearAll.classList.toggle('is-disabled-action', !hasAnyEnrolled);
+    btnClearAll.setAttribute('aria-disabled', hasAnyEnrolled ? 'false' : 'true');
+    btnClearAll.title = hasAnyEnrolled
+      ? 'Deselect all enrolled sections'
+      : 'Nothing to clear — enroll a class or load a preset first';
   }
 
   // Dynamic preset button labels and states across all terms
