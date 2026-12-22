@@ -3254,6 +3254,17 @@ function initBrandNavPopup() {
 
   if (!trigger || !popup) return;
 
+  let backdrop = document.getElementById('brand-nav-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'brand-nav-backdrop';
+    backdrop.className = 'brand-nav-backdrop';
+    document.body.appendChild(backdrop);
+  }
+  if (popup.parentElement !== document.body) {
+    document.body.appendChild(popup);
+  }
+
   const HOLD_DELAY_MS = 450;
   let holdTimer = null;
   let longPressTriggered = false;
@@ -3280,9 +3291,12 @@ function initBrandNavPopup() {
       popup.classList.remove('show-finance');
     }
     popup.classList.toggle('is-open', willOpen);
+    backdrop.classList.toggle('is-open', willOpen);
     popup.setAttribute('aria-hidden', willOpen ? 'false' : 'true');
     trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   }
+
+  backdrop.addEventListener('click', () => togglePopup(false));
 
   // Prevent native long-press text selection, magnifier, and callout on touch/mouse
   trigger.addEventListener('touchstart', (e) => {
