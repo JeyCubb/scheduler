@@ -5418,8 +5418,8 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   inset: 0;
   z-index: 10000;
   background: rgba(6, 5, 4, 0.52);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
