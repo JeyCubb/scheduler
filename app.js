@@ -3051,58 +3051,34 @@ function updateScheduleStats() {
     semBadge.textContent = sem.name;
   }
   const is3rd1st = activeSemesterId === '3rd-1st';
+  const is3rd2nd = activeSemesterId === '3rd-2nd';
   const hasPresets = courses.length > 0;
+  const setPresetVisible = (btn, visible, enabled = visible) => {
+    if (!btn) return;
+    btn.classList.toggle('is-hidden-preset', !visible);
+    btn.style.display = visible ? '' : 'none';
+    btn.style.opacity = enabled ? '' : '0.4';
+    btn.style.pointerEvents = enabled ? '' : 'none';
+  };
   if (btnA) {
-    btnA.style.opacity = hasPresets ? '' : '0.4';
-    btnA.style.pointerEvents = hasPresets ? '' : 'none';
-    let labelA = is3rd1st ? 'ME31S1' : (activeSemesterId === '3rd-2nd' ? 'S1' : 'Choice A');
-    btnA.textContent = labelA;
+    setPresetVisible(btnA, true, hasPresets);
+    btnA.textContent = is3rd1st ? 'ME31S1' : (is3rd2nd ? 'S1' : 'Choice A');
   }
   if (btnB) {
-    btnB.style.display = is3rd1st ? 'none' : '';
-    btnB.style.opacity = hasPresets ? '' : '0.4';
-    btnB.style.pointerEvents = hasPresets ? '' : 'none';
-    let labelB = activeSemesterId === '3rd-2nd' ? 'S2' : 'Choice B';
-    btnB.textContent = labelB;
+    setPresetVisible(btnB, !is3rd1st, hasPresets);
+    btnB.textContent = is3rd2nd ? 'S2' : 'Choice B';
   }
   if (btnC) {
     const showC = activeSemesterId === '4th-1st' || activeSemesterId === '4th-2nd';
-    btnC.style.display = showC ? '' : 'none';
+    setPresetVisible(btnC, showC, hasPresets && showC);
     if (showC) {
       btnC.textContent = 'Choice C';
     }
   }
-  const is3rd2nd = activeSemesterId === '3rd-2nd';
-  if (btnMarinell) {
-    const hasMarinell = hasPresets && is3rd2nd;
-    btnMarinell.style.display = hasMarinell ? '' : 'none';
-    btnMarinell.style.opacity = hasMarinell ? '' : '0.4';
-    btnMarinell.style.pointerEvents = hasMarinell ? '' : 'none';
-  }
-  if (btnJoshuaKarl) {
-    const hasJoshuaKarl = hasPresets && is3rd2nd;
-    btnJoshuaKarl.style.display = hasJoshuaKarl ? '' : 'none';
-    btnJoshuaKarl.style.opacity = hasJoshuaKarl ? '' : '0.4';
-    btnJoshuaKarl.style.pointerEvents = hasJoshuaKarl ? '' : 'none';
-  }
-  if (btnAndrei) {
-    const hasAndrei = hasPresets && is3rd2nd;
-    btnAndrei.style.display = hasAndrei ? '' : 'none';
-    btnAndrei.style.opacity = hasAndrei ? '' : '0.4';
-    btnAndrei.style.pointerEvents = hasAndrei ? '' : 'none';
-  }
-  if (btnLype) {
-    const hasLype = hasPresets && is3rd2nd;
-    btnLype.style.display = hasLype ? '' : 'none';
-    btnLype.style.opacity = hasLype ? '' : '0.4';
-    btnLype.style.pointerEvents = hasLype ? '' : 'none';
-  }
-  if (btnJian) {
-    const hasJian = hasPresets && is3rd2nd;
-    btnJian.style.display = hasJian ? '' : 'none';
-    btnJian.style.opacity = hasJian ? '' : '0.4';
-    btnJian.style.pointerEvents = hasJian ? '' : 'none';
-  }
+  const show3rd2ndPeople = hasPresets && is3rd2nd;
+  [btnMarinell, btnJoshuaKarl, btnAndrei, btnLype, btnJian].forEach(btn => {
+    setPresetVisible(btn, show3rd2ndPeople);
+  });
 
   // Detect active preset for corner button label and active highlight
   const activePresetName = getActivePresetName();

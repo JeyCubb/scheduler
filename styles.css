@@ -1631,6 +1631,10 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
   box-shadow: 0 0 0 1px var(--accent-primary) inset !important;
 }
 
+.sched-preset-btn.is-hidden-preset {
+  display: none !important;
+}
+
 .sched-btn-sub {
   font-weight: 500;
   opacity: 0.8;
@@ -2594,7 +2598,7 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
 
   .view-nav-btn,
   .nav-btn,
-  .sched-preset-btn {
+  .sched-preset-btn:not(.is-hidden-preset) {
     min-height: 32px !important;
     padding: 0.28rem 0.75rem !important;
     font-size: 0.82rem !important;
@@ -2735,7 +2739,7 @@ button.brand-nav-btn.brand-nav-trigger[aria-expanded="true"] {
 
   .view-nav-btn,
   .nav-btn,
-  .sched-preset-btn {
+  .sched-preset-btn:not(.is-hidden-preset) {
     padding: 0.22rem 0.42rem !important;
     font-size: 0.72rem !important;
     min-height: 28px !important;
