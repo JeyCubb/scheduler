@@ -3037,8 +3037,6 @@ function updateScheduleStats() {
 
   const semTrigger = document.getElementById('sched-sem-selector-trigger');
   if (semTrigger) {
-    const loadPct = totalAvailableUnits > 0 ? Math.min(100, Math.round((enrolledUnits / totalAvailableUnits) * 100)) : 0;
-    semTrigger.style.setProperty('--sched-load-pct', `${loadPct}%`);
     if (isLypeActive || isJianActive) {
       semTrigger.removeAttribute('role');
       semTrigger.removeAttribute('tabindex');
@@ -3049,7 +3047,7 @@ function updateScheduleStats() {
     } else {
       semTrigger.setAttribute('role', 'button');
       semTrigger.setAttribute('tabindex', '0');
-      semTrigger.setAttribute('title', `Switch Semester (${loadPct}% unit load filled)`);
+      semTrigger.setAttribute('title', 'Switch Semester');
       semTrigger.setAttribute('aria-label', 'Switch Semester');
       semTrigger.style.removeProperty('cursor');
       semTrigger.style.removeProperty('pointer-events');
