@@ -3707,7 +3707,15 @@ document.addEventListener('touchmove', (e) => {
 
     // Lock page-level scrolling:
     // Only permit 1-finger touch scrolling inside designated scrollable containers:
-    // subjects list, modals, and popups (schedule timetable fits 100% with no scrolling)
+    // subjects list, preset bar, modals, and popups (schedule timetable fits 100% with no scrolling)
+    const presetScrollTarget = e.target.closest('.sched-preset-group');
+    if (presetScrollTarget) {
+      if (presetScrollTarget.scrollWidth <= presetScrollTarget.clientWidth) {
+        e.preventDefault();
+      }
+      return;
+    }
+
     const modalBodyTarget = e.target.closest('.sched-modal-body, .sched-modal-card, #sched-slot-modal, #sched-sem-modal, #sched-remove-modal');
     const scrollTarget = modalBodyTarget
       ? (modalBodyTarget.classList.contains('sched-modal-body') ? modalBodyTarget : modalBodyTarget.querySelector('.sched-modal-body') || modalBodyTarget)
@@ -3745,6 +3753,7 @@ document.addEventListener('touchend', (e) => {
       const deltaY = endTouch.clientY - singleTouchStartY;
       const isScrollableTarget = singleTouchTarget && singleTouchTarget.closest && (
         singleTouchTarget.closest('#sched-subject-list') ||
+        singleTouchTarget.closest('.sched-preset-group') ||
         singleTouchTarget.closest('.sched-modal-card') ||
         singleTouchTarget.closest('.sched-zen-presets-popup')
       );
