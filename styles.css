@@ -5592,6 +5592,74 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   transform-style: preserve-3d;
 }
 
+/* ==========================================================================
+   12. 20 DESIGN LAWS (Goal-Gradient, Zeigarnik, Von Restorff, Peak-End) & LIQUID GLASS SLOSH
+   ========================================================================== */
+.sched-toolbar-stats {
+  position: relative !important;
+  padding-bottom: 5px !important;
+}
+.sched-toolbar-stats::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-primary, #f97316) var(--load-pct, 0%), rgba(148, 163, 184, 0.22) var(--load-pct, 0%));
+  transition: background 0.32s ease, box-shadow 0.32s ease;
+  pointer-events: none;
+}
+.sched-toolbar-stats.is-near-load::after {
+  background: linear-gradient(90deg, #f97316, #fbbf24 var(--load-pct, 85%), rgba(148, 163, 184, 0.22) var(--load-pct, 85%));
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+}
+.sched-toolbar-stats.is-load-complete::after {
+  background: linear-gradient(90deg, #10b981, #34d399);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+}
+.sched-toolbar-stats.is-load-complete .sched-stat-badge {
+  color: #10b981;
+}
+.sched-toolbar-stats.has-conflicts::after {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
+}
+.sched-toolbar-stats.has-conflicts .sched-stat-badge {
+  color: #f87171;
+}
+
+/* #10 Liquid Glass Slosh (glass sloshes then settles) */
+@keyframes hcLiquidSlosh {
+  0%   { transform: scale(1, 1) skewX(0deg); }
+  18%  { transform: scale(1.08, 0.91) skewX(-5deg); }
+  38%  { transform: scale(0.95, 1.07) skewX(4deg); }
+  58%  { transform: scale(1.035, 0.965) skewX(-2deg); }
+  78%  { transform: scale(0.99, 1.015) skewX(0.9deg); }
+  100% { transform: scale(1, 1) skewX(0deg); }
+}
+.hc-liquid-slosh {
+  animation: hcLiquidSlosh 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center bottom;
+}
+
+/* Confetti burst */
+.hc-confetti-piece {
+  position: fixed;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 10090;
+  animation: hcConfettiFly 0.8s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+@keyframes hcConfettiFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) rotate(var(--cr)) scale(0.55); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hc-icon-crossfade, .sched-preset-glide-pill, .hc-odo-strip,
   .sched-event-block.hc-block-in, .sched-event-block.hc-block-removing,
@@ -5599,7 +5667,7 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   .hc-toast-item, .hc-check-path, .hc-btn-ripple-wave,
   .sched-grid-empty-btn::after, .sched-empty-term-btn::after,
   .sched-modal-btn-remove::after, #btn-sched-clear-all:hover,
-  #sched-modal-btn-remove:hover {
+  #sched-modal-btn-remove:hover, .hc-liquid-slosh, .hc-confetti-piece {
     animation: none !important;
     transition: none !important;
   }

@@ -3035,22 +3035,57 @@ function updateScheduleStats() {
   if (statCourses) hcSetOdometer(statCourses, `${count} / ${regularCourseCount}`);
   if (statUnits) hcSetOdometer(statUnits, `${enrolledUnits} / ${totalAvailableUnits}`);
 
+  const conflictsData = typeof getScheduleConflicts === 'function' ? getScheduleConflicts() : null;
+  const conflictCount = conflictsData && conflictsData.courseCodes ? conflictsData.courseCodes.size : 0;
+  const loadPct = regularCourseCount > 0 ? Math.max(0, Math.min(100, Math.round((count / regularCourseCount) * 100))) : 0;
+  const isFullClean = regularCourseCount > 0 && count >= regularCourseCount && conflictCount === 0;
+  const isNearLoad = !isFullClean && conflictCount === 0 && loadPct >= 75;
+
   const semTrigger = document.getElementById('sched-sem-selector-trigger');
   if (semTrigger) {
+    semTrigger.style.setProperty('--load-pct', `${loadPct}%`);
+    semTrigger.classList.toggle('has-conflicts', conflictCount > 0);
+    semTrigger.classList.toggle('is-load-complete', isFullClean);
+    semTrigger.classList.toggle('is-near-load', isNearLoad);
+
+    const remCourses = Math.max(0, regularCourseCount - count);
+    const remUnits = Math.max(0, totalAvailableUnits - enrolledUnits);
+    const zeigarnikCue = conflictCount > 0
+      ? `${conflictCount} conflicting subject${conflictCount === 1 ? '' : 's'} to resolve`
+      : (isFullClean
+        ? 'Full conflict-free schedule!'
+        : (remCourses > 0 ? `${remCourses} subject${remCourses === 1 ? '' : 's'} (${remUnits} units) left` : 'Switch Semester'));
+
     if (isLypeActive || isJianActive) {
       semTrigger.removeAttribute('role');
       semTrigger.removeAttribute('tabindex');
-      semTrigger.setAttribute('title', 'Semester switching is locked on Lype/Jian presets — switch to S1/S2 to change semesters');
+      semTrigger.setAttribute('title', `Semester switching is locked on Lype/Jian presets • ${zeigarnikCue}`);
       semTrigger.setAttribute('aria-label', 'Semester switching unavailable on custom preset');
       semTrigger.style.cursor = 'default';
       semTrigger.style.pointerEvents = 'auto';
     } else {
       semTrigger.setAttribute('role', 'button');
       semTrigger.setAttribute('tabindex', '0');
-      semTrigger.setAttribute('title', 'Switch Semester');
+      semTrigger.setAttribute('title', `Switch Semester • ${zeigarnikCue}`);
       semTrigger.setAttribute('aria-label', 'Switch Semester');
       semTrigger.style.removeProperty('cursor');
       semTrigger.style.removeProperty('pointer-events');
+    }
+
+    // Peak-End Rule: celebrate when crossing into a full conflict-free schedule for the active semester
+    if (typeof window._hcSchedLastSem === 'undefined') {
+      window._hcSchedLastSem = activeSemesterId;
+      window._hcSchedWasFullClean = isFullClean;
+    } else if (window._hcSchedLastSem !== activeSemesterId) {
+      window._hcSchedLastSem = activeSemesterId;
+      window._hcSchedWasFullClean = isFullClean;
+    } else {
+      if (isFullClean && !window._hcSchedWasFullClean) {
+        hcTriggerLiquidSlosh(semTrigger);
+        hcConfettiBurst(semTrigger);
+        hcShowToast(`Schedule complete — ${count} subjects, ${enrolledUnits} units, 0 conflicts!`, 'success');
+      }
+      window._hcSchedWasFullClean = isFullClean;
     }
   }
 
@@ -4209,6 +4244,36 @@ function hcTriggerSquash(el) {
   void el.offsetWidth;
   el.classList.add('hc-squash');
   setTimeout(() => el.classList.remove('hc-squash'), 330);
+}
+
+function hcTriggerLiquidSlosh(el) {
+  if (!el || hcReducedMotion()) return;
+  el.classList.remove('hc-liquid-slosh');
+  void el.offsetWidth;
+  el.classList.add('hc-liquid-slosh');
+  setTimeout(() => el.classList.remove('hc-liquid-slosh'), 640);
+}
+
+function hcConfettiBurst(anchorEl) {
+  if (hcReducedMotion()) return;
+  const r = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+  const cx = (r && r.width) ? (r.left + r.width / 2) : (window.innerWidth / 2);
+  const cy = (r && r.height) ? (r.top + r.height / 2) : (window.innerHeight * 0.45);
+  const colors = ['#10b981', '#34d399', '#f97316', '#fbbf24', '#38bdf8', '#a78bfa'];
+  for (let i = 0; i < 14; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'hc-confetti-piece';
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.0;
+    const speed = 38 + Math.random() * 58;
+    piece.style.left = `${cx}px`;
+    piece.style.top = `${cy}px`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty('--cx', `${(Math.cos(angle) * speed).toFixed(1)}px`);
+    piece.style.setProperty('--cy', `${(Math.sin(angle) * speed + 24 + Math.random() * 20).toFixed(1)}px`);
+    piece.style.setProperty('--cr', `${((Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 260)).toFixed(0)}deg`);
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 820);
+  }
 }
 
 var _hcToastStack = null;
