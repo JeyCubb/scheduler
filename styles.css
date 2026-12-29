@@ -5660,11 +5660,13 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   100% { opacity: 0; transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) rotate(var(--cr)) scale(0.55); }
 }
 
-/* Disable iPadOS long-press text selection callout on buttons, dock controls, and modals */
+/* Disable iOS, iPadOS, and Android long-press text selection & context menu on buttons, dock controls, and modals */
 body, button, #theme-toggle, .theme-toggle-btn, .brand-nav-btn, .sched-preset-btn, .sched-sec-pill, .sched-modal-overlay, .sched-modal-card {
   -webkit-user-select: none;
+  -moz-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 input, textarea, [contenteditable] {
   -webkit-user-select: text;

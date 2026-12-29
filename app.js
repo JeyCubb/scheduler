@@ -4345,6 +4345,17 @@ function hcShowToast(message, type = 'info') {
       if (btn) hcTriggerSquash(btn);
     });
 
+    // Suppress Android/iOS/iPadOS long-press contextmenu & selection on buttons/dock/modals
+    const isEditable = (el) => !!(el && el.closest && el.closest('input, textarea, [contenteditable="true"], [contenteditable=""]'));
+    document.addEventListener('contextmenu', (e) => {
+      if (!isEditable(e.target) && e.target && e.target.closest && e.target.closest('button, #theme-toggle, .theme-toggle-btn, .brand-nav-btn, .sched-preset-btn, .sched-sec-pill, .sched-modal-overlay, .sched-modal-card')) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('selectstart', (e) => {
+      if (!isEditable(e.target)) e.preventDefault();
+    });
+
     // #02 Ripple (delegated)
     if (!hcReducedMotion()) {
       document.addEventListener('pointerdown', (e) => {
