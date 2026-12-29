@@ -5660,6 +5660,18 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   100% { opacity: 0; transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) rotate(var(--cr)) scale(0.55); }
 }
 
+/* Disable iPadOS long-press text selection callout on buttons, dock controls, and modals */
+body, button, #theme-toggle, .theme-toggle-btn, .brand-nav-btn, .sched-preset-btn, .sched-sec-pill, .sched-modal-overlay, .sched-modal-card {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hc-icon-crossfade, .sched-preset-glide-pill, .hc-odo-strip,
   .sched-event-block.hc-block-in, .sched-event-block.hc-block-removing,
