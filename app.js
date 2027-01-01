@@ -1673,21 +1673,31 @@ function applySchedulePreset(preset, silent = false) {
 }
 
 function toggleScheduleSection(courseCode, sectionId) {
-  if (userScheduleSelection[courseCode] === sectionId) {
+  const prevSnapshot = JSON.stringify(userScheduleSelection);
+  const prevSection = userScheduleSelection[courseCode];
+  let actionLabel = '';
+  if (prevSection === sectionId) {
     delete userScheduleSelection[courseCode];
+    actionLabel = `Removed ${courseCode}`;
   } else {
     userScheduleSelection[courseCode] = sectionId;
     enforcePrerequisiteRules(courseCode);
+    actionLabel = prevSection ? `Swapped ${courseCode} to ${sectionId}` : `Added ${courseCode}`;
   }
   saveScheduleCreatorState();
   renderScheduleView();
+  if (prevSection) {
+    showScheduleUndoToast(actionLabel, prevSnapshot);
+  }
 }
 
 function removeCourseFromSchedule(courseCode) {
   if (userScheduleSelection[courseCode]) {
+    const prevSnapshot = JSON.stringify(userScheduleSelection);
     delete userScheduleSelection[courseCode];
     saveScheduleCreatorState();
     renderScheduleView();
+    showScheduleUndoToast(`Removed ${courseCode}`, prevSnapshot);
   }
 }
 
@@ -4290,7 +4300,38 @@ function hcLayoutToastStack(stack) {
   });
 }
 
-function hcShowToast(message, type = 'info') {
+let _hcActiveUndo = null;
+function showScheduleUndoToast(message, snapshotJson) {
+  if (!snapshotJson) return;
+  hcShowToast(message, 'info', {
+    duration: 5000,
+    undo: () => {
+      try {
+        userScheduleSelection = JSON.parse(snapshotJson);
+        saveScheduleCreatorState();
+        renderScheduleView();
+        hcShowToast('Schedule restored', 'success');
+      } catch (err) {
+        console.error('Schedule undo failed:', err);
+      }
+    }
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable)) return;
+    if (typeof _hcActiveUndo === 'function') {
+      e.preventDefault();
+      const fn = _hcActiveUndo;
+      _hcActiveUndo = null;
+      fn();
+    }
+  }
+});
+
+function hcShowToast(message, type = 'info', options = {}) {
   if (!_hcToastStack) {
     _hcToastStack = document.createElement('div');
     _hcToastStack.className = 'hc-toast-stack';
@@ -4305,20 +4346,43 @@ function hcShowToast(message, type = 'info') {
   item.innerHTML = `${iconHtml}<span>${message}</span>`;
   _hcToastStack.appendChild(item);
 
+  let undoHandler = typeof options.undo === 'function' ? options.undo : null;
   const dismiss = () => {
     if (item.classList.contains('is-leaving')) return;
+    if (undoHandler && _hcActiveUndo === undoHandler) {
+      _hcActiveUndo = null;
+    }
     item.classList.add('is-leaving');
     item.classList.remove('is-visible');
     hcLayoutToastStack(_hcToastStack);
     setTimeout(() => item.remove(), 260);
   };
+
+  if (undoHandler) {
+    _hcActiveUndo = undoHandler;
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'toast-undo-btn';
+    undoBtn.textContent = 'Undo';
+    undoBtn.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const fn = undoHandler;
+      undoHandler = null;
+      if (_hcActiveUndo === fn) _hcActiveUndo = null;
+      dismiss();
+      fn();
+    });
+    item.appendChild(undoBtn);
+  }
+
   item.addEventListener('click', dismiss);
 
   const active = [..._hcToastStack.querySelectorAll('.hc-toast-item:not(.is-leaving)')];
   if (active.length > 3) active[0].click();
   hcLayoutToastStack(_hcToastStack);
   requestAnimationFrame(() => item.classList.add('is-visible'));
-  setTimeout(dismiss, 2200);
+  const duration = typeof options.duration === 'number' ? options.duration : (undoHandler ? 5000 : 2200);
+  setTimeout(dismiss, duration);
 }
 
 (function initSchedulerHighCraft() {

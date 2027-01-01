@@ -5305,6 +5305,30 @@ body.sched-lype-locked #sched-sem-selector-trigger:active {
   color: #1c1917;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
 }
+.toast-undo-btn {
+  margin-left: 0.45rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+  flex-shrink: 0;
+}
+.toast-undo-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+[data-theme="light"] .toast-undo-btn {
+  border-color: rgba(0, 0, 0, 0.16);
+  background: rgba(0, 0, 0, 0.06);
+}
+[data-theme="light"] .toast-undo-btn:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
 .hc-toast-item.is-visible {
   opacity: var(--toast-opacity, 1);
   transform: translate3d(0, var(--toast-y, 0px), 0) scale(var(--toast-scale, 1));
